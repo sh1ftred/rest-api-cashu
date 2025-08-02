@@ -2,6 +2,7 @@ import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import dotenv from 'dotenv';
+import cashuRoutes from './routes/cashuRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -32,14 +33,20 @@ app.get('/health', (req: Request, res: Response) => {
   });
 });
 
-// API routes will be added here
+// Cashu API routes
+app.use('/api', cashuRoutes);
+
+// API info endpoint
 app.get('/api', (req: Request, res: Response) => {
   res.json({
     message: 'Cashu Token Storage API',
     version: '1.0.0',
     endpoints: {
       health: '/health',
-      api: '/api'
+      balance: '/api/balance',
+      send: '/api/send',
+      receive: '/api/receive',
+      proofs: '/api/proofs'
     }
   });
 });
@@ -65,13 +72,11 @@ app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
 });
 
 // Start server
-if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-    console.log(`📊 Health check: http://localhost:${PORT}/health`);
-    console.log(`🔗 API endpoint: http://localhost:${PORT}/api`);
-    console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
-  });
-}
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`📊 Health check: http://localhost:${PORT}/health`);
+  console.log(`🔗 API endpoint: http://localhost:${PORT}/api`);
+  console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
+});
 
 export default app;
